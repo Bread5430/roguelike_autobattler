@@ -115,6 +115,7 @@ func post_ready():
 			inventory.bandwidth_upgrade_requested.connect(_on_inventory_bandwidth_upgrade_requested)
 			inventory.fortress_upgrade_requested.connect(_on_inventory_fortress_upgrade_requested)
 			inventory.spell_power_upgrade_requested.connect(_on_inventory_spell_power_upgrade_requested)
+			inventory.spell_slots_upgrade_requested.connect(_on_inventory_spell_slots_upgrade_requested)
 			inventory.unit_hp_upgrade_requested.connect(_on_inventory_unit_hp_upgrade_requested)
 			inventory.unit_dmg_upgrade_requested.connect(_on_inventory_unit_dmg_upgrade_requested)
 			inventory.duplicate_unit_requested.connect(_on_inventory_duplicate_unit_requested)
@@ -291,7 +292,7 @@ func refresh_bandwidth() -> void:
 		return
 	var bw = gsm.get_node("BandwidthManager") as BandwidthManager
 	if bw:
-		bandwidth_bar.update_display(bw.get_remaining(), bw.get_potential_losses(), bw.max_bandwidth)
+		bandwidth_bar.update_display(bw.get_protected(), bw.get_combat_fill(), bw.max_bandwidth)
 
 
 func _on_bandwidth_changed(_current: int, _max_val: int) -> void:
@@ -598,6 +599,10 @@ func _on_inventory_fortress_upgrade_requested() -> void:
 
 func _on_inventory_spell_power_upgrade_requested() -> void:
 	_try_inventory_stat_upgrade("try_upgrade_spell_power")
+
+
+func _on_inventory_spell_slots_upgrade_requested() -> void:
+	_try_inventory_stat_upgrade("try_upgrade_spell_slots")
 
 
 func _on_inventory_unit_hp_upgrade_requested() -> void:

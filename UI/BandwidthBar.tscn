@@ -3,7 +3,7 @@
 [ext_resource type="Script" uid="uid://2saoad0uyvij" path="res://UI/bandwidth_bar.gd" id="1_bw"]
 
 [node name="BandwidthBar" type="Control"]
-custom_minimum_size = Vector2(220, 48)
+custom_minimum_size = Vector2(220, 56)
 layout_mode = 3
 anchors_preset = 0
 offset_right = 220.0

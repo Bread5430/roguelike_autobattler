@@ -36,9 +36,12 @@ const FORTRESS_UPGRADE_PCT: int = 10
 const SPELL_POWER_UPGRADE_PCT: int = 10
 const UNIT_HP_UPGRADE_PCT: int = 10
 const UNIT_DMG_UPGRADE_PCT: int = 10
+const DEFAULT_SPELL_SLOTS: int = 5
+const SPELL_SLOTS_UPGRADE_AMOUNT: int = 1
 
 @export var fortress_upgrade_cost: int = 2
 @export var spell_power_upgrade_cost: int = 2
+@export var spell_slots_upgrade_cost: int = 2
 @export var unit_hp_upgrade_cost: int = 2
 @export var unit_dmg_upgrade_cost: int = 2
 
@@ -46,6 +49,7 @@ var fortress_bonus_pct: int = 0
 var spell_power_bonus_pct: int = 0
 var friendly_hp_bonus_pct: int = 0
 var friendly_dmg_bonus_pct: int = 0
+var max_spell_slots: int = DEFAULT_SPELL_SLOTS
 
 var shop_visit_active: bool = false
 var rest_visit_active: bool = false
@@ -419,16 +423,30 @@ func start_battle_sequence():
 	# The battle will run until _on_battle_ended is called
 
 func _settle_bandwidth() -> void:
-	var settlement = bandwidth.settle_battle()
-	if settlement.repair_damage > 0 and player_health:
-		player_health.apply_damage_capped(settlement.repair_damage, 1)
+	if bandwidth:
+		bandwidth.settle_battle()
 	gui.refresh_bandwidth()
 
 
 func _on_friendly_unit_died(unit: Base_Unit) -> void:
-	if bandwidth and current_state == GameState.BATTLE_ACTIVE:
-		bandwidth.on_friendly_unit_died(unit.bandwidth_loss_cost)
-		gui.refresh_bandwidth()
+	if bandwidth == null or current_state != GameState.BATTLE_ACTIVE:
+		return
+	var breakpoint_hp = bandwidth.on_friendly_unit_died(unit.bandwidth_cost)
+	gui.refresh_bandwidth()
+	_apply_bandwidth_breakpoint_damage(breakpoint_hp)
+
+
+func _apply_bandwidth_breakpoint_damage(amount: int) -> void:
+	if amount <= 0:
+		return
+	var factory = null
+	if battle_manager and battle_manager.has_method("get_living_factory"):
+		factory = battle_manager.get_living_factory()
+	if factory != null:
+		factory.take_damage(amount, false)
+		return
+	if player_health:
+		player_health.apply_damage(amount)
 
 func _on_battle_ended(victory: bool):
 	"""Handle battle completion from battle manager"""
@@ -577,6 +595,20 @@ func try_upgrade_spell_power() -> bool:
 func apply_spell_power_upgrade() -> void:
 	# TODO: apply spell_power_bonus_pct to spell effects
 	pass
+
+
+func try_upgrade_spell_slots() -> bool:
+	if not spend_components(spell_slots_upgrade_cost):
+		return false
+	max_spell_slots += SPELL_SLOTS_UPGRADE_AMOUNT
+	_apply_spell_slot_count()
+	return true
+
+
+func _apply_spell_slot_count() -> void:
+	if gui == null or gui.spell_bar == null:
+		return
+	gui.spell_bar.set_slot_count(max_spell_slots)
 
 
 func try_upgrade_unit_hp() -> bool:
@@ -770,6 +802,7 @@ func start_new_campaign():
 	spell_power_bonus_pct = 0
 	friendly_hp_bonus_pct = 0
 	friendly_dmg_bonus_pct = 0
+	max_spell_slots = DEFAULT_SPELL_SLOTS
 	shop_visit_active = false
 	rest_visit_active = false
 	event_visit_active = false
@@ -786,6 +819,7 @@ func start_new_campaign():
 		player_health.reset_for_new_campaign()
 	if bandwidth:
 		bandwidth.reset()
+	_apply_spell_slot_count()
 	UnitUpgradeRegistry.reset_for_new_campaign()
 	
 	# Generate new map
@@ -806,6 +840,7 @@ func save_campaign_progress() -> Dictionary:
 		"spell_power_bonus_pct": spell_power_bonus_pct,
 		"friendly_hp_bonus_pct": friendly_hp_bonus_pct,
 		"friendly_dmg_bonus_pct": friendly_dmg_bonus_pct,
+		"max_spell_slots": max_spell_slots,
 		"player_max_health": player_health.max_health if player_health else PlayerHealthManager.BASE_MAX_HEALTH,
 		"player_curr_health": player_health.curr_health if player_health else PlayerHealthManager.BASE_MAX_HEALTH,
 	}
@@ -840,6 +875,8 @@ func load_campaign_progress(save_data: Dictionary):
 	spell_power_bonus_pct = int(save_data.get("spell_power_bonus_pct", 0))
 	friendly_hp_bonus_pct = int(save_data.get("friendly_hp_bonus_pct", 0))
 	friendly_dmg_bonus_pct = int(save_data.get("friendly_dmg_bonus_pct", 0))
+	max_spell_slots = int(save_data.get("max_spell_slots", DEFAULT_SPELL_SLOTS))
+	_apply_spell_slot_count()
 	if bandwidth:
 		bandwidth.set_max_bandwidth(int(save_data.get("max_bandwidth", BandwidthManager.DEFAULT_MAX_BANDWIDTH)))
 	if player_health:

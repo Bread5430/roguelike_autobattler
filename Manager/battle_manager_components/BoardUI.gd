@@ -44,9 +44,32 @@ const SIDE_ROWS : int = 3
 ## Logical board coordinate offset applied to BoardSlot.board_position.
 ## Side strips sit outside the main board vertically: top strip maps to
 ## y -SIDE_ROWS..-1, bottom strip to y height..height+SIDE_ROWS-1.
-@export var board_position_offset : Vector2i = Vector2i.ZERO
+@export var board_position_offset : Vector2i = Vector2i.ZERO:
+	set(value):
+		board_position_offset = value
+		_remove_grid()
+		_create_grid()
 
 @export var GRID_CELL : PackedScene
+
+func _ready() -> void:
+	# Scene load can set board_position_offset after size props; ensure slot coords match.
+	if get_child_count() == 0:
+		_create_grid()
+	else:
+		_apply_board_position_offset_to_slots()
+
+
+func _apply_board_position_offset_to_slots() -> void:
+	var i = 0
+	for node in get_children():
+		if node is BoardSlot:
+			var col : int = i % width
+			var row : int = int(i / width)
+			(node as BoardSlot).set_board_position(
+				Vector2(col + board_position_offset.x, row + board_position_offset.y)
+			)
+		i += 1
 
 func is_side_row(y: int) -> bool:
 	return y < SIDE_ROWS or y >= height - SIDE_ROWS

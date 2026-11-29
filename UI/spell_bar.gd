@@ -1,7 +1,8 @@
 extends GridContainer
 class_name SpellBar
 
-@export var MAX_SLOTS := 8
+const DEFAULT_MAX_SLOTS: int = 5
+@export var max_slots: int = DEFAULT_MAX_SLOTS
 const SLOT_SCENE := preload("res://UI/SpellBarSlot.tscn")
 
 var slots: Array[SpellBarSlot] = []
@@ -11,13 +12,29 @@ signal spell_slot_clicked(slot: SpellBarSlot)
 signal spell_slot_right_clicked(slot: SpellBarSlot)
 
 func _ready() -> void:
-	columns = MAX_SLOTS
-	for i in MAX_SLOTS:
-		var slot: SpellBarSlot = SLOT_SCENE.instantiate()
-		slot.slot_clicked.connect(_on_slot_clicked)
-		slot.slot_right_clicked.connect(_on_slot_right_clicked)
-		slots.append(slot)
-		add_child(slot)
+	set_slot_count(max_slots)
+
+
+func _make_slot() -> SpellBarSlot:
+	var slot: SpellBarSlot = SLOT_SCENE.instantiate()
+	slot.slot_clicked.connect(_on_slot_clicked)
+	slot.slot_right_clicked.connect(_on_slot_right_clicked)
+	slots.append(slot)
+	add_child(slot)
+	return slot
+
+
+func set_slot_count(count: int) -> void:
+	max_slots = maxi(1, count)
+	columns = max_slots
+	while slots.size() < max_slots:
+		_make_slot()
+	while slots.size() > max_slots:
+		var slot = slots.pop_back() as SpellBarSlot
+		if slot == null:
+			continue
+		remove_spell_at(slot)
+		slot.queue_free()
 
 func _on_slot_clicked(slot: SpellBarSlot) -> void:
 	spell_slot_clicked.emit(slot)

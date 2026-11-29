@@ -7,6 +7,7 @@ signal craft_item_requested(item_id: String)
 signal bandwidth_upgrade_requested
 signal fortress_upgrade_requested
 signal spell_power_upgrade_requested
+signal spell_slots_upgrade_requested
 signal unit_hp_upgrade_requested
 signal unit_dmg_upgrade_requested
 signal duplicate_unit_requested(item_id: String)
@@ -21,6 +22,7 @@ var slots : Array[InventorySlot]
 @onready var upgrade_bandwidth_button : Button = $UpgradeMenu/UpgradeBandwidthButton
 @onready var upgrade_fortress_button : Button = $UpgradeMenu/UpgradeFortressButton
 @onready var upgrade_spell_power_button : Button = $UpgradeMenu/UpgradeSpellPowerButton
+@onready var upgrade_spell_slots_button : Button = $UpgradeMenu/UpgradeSpellSlotsButton
 @onready var upgrade_unit_hp_button : Button = $UpgradeMenu/UpgradeUnitHpButton
 @onready var upgrade_unit_dmg_button : Button = $UpgradeMenu/UpgradeUnitDmgButton
 @onready var duplicate_unit_button : Button = $UpgradeMenu/DuplicateUnitButton
@@ -58,6 +60,8 @@ func _ready():
 		upgrade_fortress_button.pressed.connect(_on_upgrade_fortress_pressed)
 	if upgrade_spell_power_button:
 		upgrade_spell_power_button.pressed.connect(_on_upgrade_spell_power_pressed)
+	if upgrade_spell_slots_button:
+		upgrade_spell_slots_button.pressed.connect(_on_upgrade_spell_slots_pressed)
 	if upgrade_unit_hp_button:
 		upgrade_unit_hp_button.pressed.connect(_on_upgrade_unit_hp_pressed)
 	if upgrade_unit_dmg_button:
@@ -250,6 +254,7 @@ func refresh_upgrade_menu(components: int, scrap: int) -> void:
 		upgrade_bandwidth_button.text = "Upgrade Bandwidth\n+10  (%d Components)" % BANDWIDTH_UPGRADE_COST
 	var fortress_cost = _gsm_upgrade_cost("fortress_upgrade_cost")
 	var spell_cost = _gsm_upgrade_cost("spell_power_upgrade_cost")
+	var spell_slots_cost = _gsm_upgrade_cost("spell_slots_upgrade_cost")
 	var unit_hp_cost = _gsm_upgrade_cost("unit_hp_upgrade_cost")
 	var unit_dmg_cost = _gsm_upgrade_cost("unit_dmg_upgrade_cost")
 	if upgrade_fortress_button:
@@ -258,6 +263,9 @@ func refresh_upgrade_menu(components: int, scrap: int) -> void:
 	if upgrade_spell_power_button:
 		upgrade_spell_power_button.disabled = _run_components < spell_cost
 		upgrade_spell_power_button.text = "Upgrade Spell Power\n+10%% (%d Components)" % spell_cost
+	if upgrade_spell_slots_button:
+		upgrade_spell_slots_button.disabled = _run_components < spell_slots_cost
+		upgrade_spell_slots_button.text = "Upgrade Spell Slots\n+1  (%d Components)" % spell_slots_cost
 	if upgrade_unit_hp_button:
 		upgrade_unit_hp_button.disabled = _run_components < unit_hp_cost
 		upgrade_unit_hp_button.text = "Upgrade Unit HP\n+10%% (%d Components)" % unit_hp_cost
@@ -299,6 +307,10 @@ func _on_upgrade_fortress_pressed() -> void:
 
 func _on_upgrade_spell_power_pressed() -> void:
 	_emit_stat_upgrade(spell_power_upgrade_requested)
+
+
+func _on_upgrade_spell_slots_pressed() -> void:
+	_emit_stat_upgrade(spell_slots_upgrade_requested)
 
 
 func _on_upgrade_unit_hp_pressed() -> void:

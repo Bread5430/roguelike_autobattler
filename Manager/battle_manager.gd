@@ -205,11 +205,15 @@ func _living_units_for_faction(faction: bool, exclude_factory: bool = false) -> 
 	return out
 
 
-func _is_factory_alive() -> bool:
+func get_living_factory() -> FactoryUnit:
 	for u in _living_units_for_faction(true, false):
 		if u is FactoryUnit:
-			return true
-	return false
+			return u as FactoryUnit
+	return null
+
+
+func _is_factory_alive() -> bool:
+	return get_living_factory() != null
 
 
 func _get_factory_spawn_position() -> Vector2:

@@ -328,14 +328,14 @@ func _spend_bandwidth_for_card(card: Unit_Card) -> bool:
 	if gsm == null or not gsm.has_node("BandwidthManager") or card == null:
 		return false
 	var bw = gsm.get_node("BandwidthManager") as BandwidthManager
-	return bw.spend_bandwidth(card.get_total_bandwidth_cost(), card.get_total_loss_cost())
+	return bw.spend_bandwidth(card.get_total_bandwidth_cost())
 
 
 func _refund_bandwidth_for_card(card: Unit_Card) -> void:
 	if gsm == null or not gsm.has_node("BandwidthManager") or card == null:
 		return
 	var bw = gsm.get_node("BandwidthManager") as BandwidthManager
-	bw.refund_bandwidth(card.get_total_bandwidth_cost(), card.get_total_loss_cost())
+	bw.refund_bandwidth(card.get_total_bandwidth_cost())
 
 
 func _can_afford_card(card: Unit_Card) -> bool:
@@ -752,7 +752,7 @@ func _get_cell_at_world_position(world_pos: Vector2) -> BoardSlot:
 			var cell = children[idx]
 			return cell as BoardSlot if cell is BoardSlot else null
 
-	# Side strips sit above/below the player board and start at its right edge.
+	# Side strips sit above/below the enemy main column (same world X as spawned enemies).
 	var cell_w = unit_board.cellWidth
 	var cell_h = unit_board.cellHeight
 

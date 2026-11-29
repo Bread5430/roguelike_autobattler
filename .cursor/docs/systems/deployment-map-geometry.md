@@ -11,14 +11,14 @@ Prep-phase deployment uses **four spatial zones** on one battlefield: player mai
 | Node | Role | Default size | `start_offset` | `board_position_offset` |
 |------|------|--------------|----------------|-------------------------|
 | `BoardUI` | Player main + logical coords | 12×24, cell 50×50 | `(1, 1)` | `(0, 0)` |
-| `SideStripTop` | **Player** top flank UI | 12×3, cell 50×50 | `(13, -2)` | `(0, -3)` |
-| `SideStripBottom` | **Player** bottom flank UI | 12×3, cell 50×50 | `(13, 25)` | `(0, 24)` |
+| `SideStripTop` | **Player** top flank UI | 12×3, cell 50×50 | `(15, -2)` | `(0, -3)` |
+| `SideStripBottom` | **Player** bottom flank UI | 12×3, cell 50×50 | `(15, 25)` | `(0, 24)` |
 | `Enemy_Spawner.grid_size` | Horizontal tile gap player → enemy main | `Vector2i(14, 0)` in scene | — | — |
 
 With default exports, **world origins** (top-left of each grid’s painted area):
 
 - **Player main** `BoardUI.global_position`: **(50, 50)** — spans **x ≈ 50…650**, **y ≈ 50…1250** (12×24 cells).
-- **Player flank strips** `SideStripTop` / `SideStripBottom`: **x ≈ 650…1250** (12 cells wide), **y ≈ -100…50** (top) and **y ≈ 1250…1400** (bottom). Strips sit at the **right edge of the player board** (column 13 in cell offsets), i.e. beside the **enemy** main column—not above/below the player board in X.
+- **Player flank strips** `SideStripTop` / `SideStripBottom`: **x ≈ 750…1350** (12 cells wide), **y ≈ -100…50** (top) and **y ≈ 1250…1400** (bottom). Horizontal span matches **enemy main** (`start_offset.x = 15` = `1 + grid_size.x` with default `grid_size` 14).
 
 `BoardUI.gd` sets `position = start_offset * cellSize` and assigns each `BoardSlot.board_position` with `board_position_offset` so logical coords stay consistent across main + strips.
 
@@ -59,7 +59,7 @@ Shared constant **`SIDE_ROWS = 3`** (`BoardUI.gd`, `unit_placement.gd`, `enemy_s
     BoardUI                   |         mirrored + grid_size
                               |
     [SideStripTop 12w] --------+-------- (enemy column flank)
-    x 650..1250  PLAYER only   |         y above enemy field
+    x 750..1350  PLAYER only   |         aligned with enemy main X
                               |
                     [ Enemy flank — bottom ]
                     (player BoardUI x-span)
@@ -69,7 +69,7 @@ Shared constant **`SIDE_ROWS = 3`** (`BoardUI.gd`, `unit_placement.gd`, `enemy_s
 | Zone | Who | Grid / nodes | World X (typical) | World Y (typical) |
 |------|-----|--------------|-------------------|-------------------|
 | Player main | Player | `BoardUI` | 50…650 | 50…1250 |
-| Player top/bottom flank | Player | `SideStripTop` / `SideStripBottom` | 650…1250 | -100…50 / 1250…1400 |
+| Player top/bottom flank | Player | `SideStripTop` / `SideStripBottom` | 750…1350 | -100…50 / 1250…1400 |
 | Enemy main | Enemy (spawned) | `BoardUI` coords + `grid_size` | enemy column | same row band as authoring |
 | Enemy top/bottom flank | Enemy (spawned) | **Not** side-strip nodes for X | **50…650** (player `BoardUI`) | above/below player main |
 
@@ -107,7 +107,7 @@ At battle start, **friendly** units whose position lies in the **player** flank 
 
 ## Gotchas
 
-- **Do not** place enemy external flanks at `SideStripTop.global_position.x` (650+); that is the **player** flank column beside the enemy board.
+- **Do not** place enemy external flanks at `SideStripTop.global_position.x` (750+); that is the **player** flank column over the enemy main X span.
 - **`placement_surface=side`** rows in full formations must go through `spawn_side_strip_mini_formation_entry`, not `spawn_single_formation_entry`.
 - **`placement_surface=main`** random minis are rejected in side bands; **side** minis never anchor on the main playable grid.
 - Changing `BoardUI` width/height, `start_offset`, or `Enemy_Spawner.grid_size` requires revisiting mirror math and world flank formulas together.
