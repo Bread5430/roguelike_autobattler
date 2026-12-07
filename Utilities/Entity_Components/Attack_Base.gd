@@ -8,6 +8,8 @@ var target_cmp
 
 ###### Internal Variables
 @export var attack_range : int
+## Dead-zone radius for min-range units; 0 disables [method is_too_close].
+@export var min_attack_range : int = 0
 var target_unit : Base_Unit = null
 var can_attack = true
 const RETARGET_INTERVAL_FRAMES := 3
@@ -25,13 +27,16 @@ func in_range() -> bool:
 		return false
 	# Edge-to-edge: gap between collision circles must be within attack_range.
 	# Matches placement range preview (circle radius = attack_range + own coll radius).
-	var dist: float = (target_unit.position - unit.position).length()
-	var r_sum: float = 0.0
-	if unit.coll_circle != null and unit.coll_circle.shape is CircleShape2D:
-		r_sum += (unit.coll_circle.shape as CircleShape2D).radius
-	if target_unit.coll_circle != null and target_unit.coll_circle.shape is CircleShape2D:
-		r_sum += (target_unit.coll_circle.shape as CircleShape2D).radius
-	return dist - r_sum < float(attack_range)
+	return _edge_gap() < float(attack_range)
+
+
+## True when a valid target is inside the min-range dead zone (edge-to-edge).
+func is_too_close() -> bool:
+	if min_attack_range <= 0:
+		return false
+	if not _target_is_valid_for_attack():
+		return false
+	return _edge_gap() <= float(min_attack_range)
 
 func check_new_targets() -> bool:
 	var frame := Engine.get_physics_frames()
@@ -70,6 +75,16 @@ func _target_is_valid_for_attack() -> bool:
 	if target_unit == null or not is_instance_valid(target_unit):
 		return false
 	return target_unit.curr_hp > 0
+
+
+func _edge_gap() -> float:
+	var dist: float = (target_unit.position - unit.position).length()
+	var r_sum: float = 0.0
+	if unit.coll_circle != null and unit.coll_circle.shape is CircleShape2D:
+		r_sum += (unit.coll_circle.shape as CircleShape2D).radius
+	if target_unit.coll_circle != null and target_unit.coll_circle.shape is CircleShape2D:
+		r_sum += (target_unit.coll_circle.shape as CircleShape2D).radius
+	return dist - r_sum
 
 
 ## Damage for this strike: parent unit's damage stat times dealt multiplier (queried at fire time).

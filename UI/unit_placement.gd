@@ -46,6 +46,8 @@ var rotated_placement : bool = false
 var _cached_stats_card_id: String = ""
 var _cached_is_melee: bool = true
 var _cached_attack_range: float = 0.0
+## Preview radius for min-range dead zone (0 = none); same padding as max (own coll radius).
+var _cached_min_attack_range: float = 0.0
 
 
 func setup(p_gui, p_battle_manager: Control, p_unit_board: GridContainer, p_inventory: Inventory, p_gsm, p_enemy_spawner: Node) -> void:
@@ -880,6 +882,7 @@ func _clear_placement_stat_cache() -> void:
 	_cached_stats_card_id = ""
 	_cached_is_melee = true
 	_cached_attack_range = 0.0
+	_cached_min_attack_range = 0.0
 
 
 func _refresh_placement_stat_cache() -> void:
@@ -905,9 +908,12 @@ func _refresh_placement_stat_cache() -> void:
 		coll_radius = (coll_shape_node.shape as CircleShape2D).radius
 	for c in unit.get_children():
 		if c is Attack_Base:
+			var atk: Attack_Base = c as Attack_Base
 			# Preview radius from unit center matches Attack_Base.in_range edge-to-edge
 			# reach against a point target: attack_range + own collision radius.
-			_cached_attack_range = float((c as Attack_Base).attack_range) + coll_radius
+			_cached_attack_range = float(atk.attack_range) + coll_radius
+			if atk.min_attack_range > 0:
+				_cached_min_attack_range = float(atk.min_attack_range) + coll_radius
 			break
 	_cached_stats_card_id = card_id
 	probe.queue_free()
@@ -942,5 +948,6 @@ func _update_placement_indicators_preview() -> void:
 		player_center,
 		unit_worlds,
 		_cached_is_melee,
-		_cached_attack_range
+		_cached_attack_range,
+		_cached_min_attack_range
 	)

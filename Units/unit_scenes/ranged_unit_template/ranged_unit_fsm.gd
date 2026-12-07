@@ -37,19 +37,27 @@ func _state_logic(_delta: float) -> void:
 	parent.movement()
 
 
+func _should_enter_attack() -> bool:
+	return ranged_attack.in_range()
+
+
+func _should_leave_attack() -> bool:
+	return not ranged_attack.in_range()
+
+
 func _get_transition() -> int:
 	match state:
 		states.march:
-			if ranged_attack.in_range():
+			if _should_enter_attack():
 				set_state(states.attack)
-		
+
 		states.attack:
-			if not ranged_attack.in_range():
+			if _should_leave_attack():
 				set_state(states.march)
-				
+
 	return super()
-	
-	
+
+
 func _enter_state(_previous_state: int, new_state: int) -> void:
 	match new_state:
 		states.march:

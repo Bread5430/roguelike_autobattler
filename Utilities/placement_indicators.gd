@@ -7,6 +7,7 @@ class_name PlacementIndicators
 const LINE_COLOR := Color(0.95, 0.85, 0.25, 0.85)
 const LINE_WIDTH := 2.0
 const RANGE_STROKE := Color(0.3, 0.7, 1.0, 0.85)
+const MIN_RANGE_STROKE := Color(0.95, 0.25, 0.25, 0.85)
 const RANGE_STROKE_WIDTH := 2.0
 const ARC_POINTS := 48
 
@@ -20,6 +21,8 @@ var _unit_world_positions: Array[Vector2] = []
 var _is_melee: bool = true
 ## World-pixel radius from unit center (attack_range + own collision radius).
 var _attack_range: float = 0.0
+## World-pixel min-range dead zone (0 = none); same padding as max.
+var _min_attack_range: float = 0.0
 ## Cached line segments for _draw: each is [from, to] in world space.
 var _line_segments: Array[PackedVector2Array] = []
 
@@ -42,6 +45,7 @@ func clear_preview() -> void:
 	_player_center = Vector2.ZERO
 	_is_melee = true
 	_attack_range = 0.0
+	_min_attack_range = 0.0
 	_line_segments.clear()
 	queue_redraw()
 
@@ -97,7 +101,8 @@ func update_preview(
 	player_center: Vector2,
 	unit_world_positions: Array[Vector2],
 	is_melee: bool,
-	attack_range: float
+	attack_range: float,
+	min_attack_range: float = 0.0
 ) -> void:
 	_preview_active = true
 	_player_points = player_points.duplicate()
@@ -105,6 +110,7 @@ func update_preview(
 	_unit_world_positions = unit_world_positions.duplicate()
 	_is_melee = is_melee
 	_attack_range = attack_range
+	_min_attack_range = min_attack_range
 	_recompute_lines()
 	queue_redraw()
 
@@ -137,10 +143,18 @@ func _recompute_lines() -> void:
 		var target: Vector2 = a["point"]
 		if same_pack and not same_point:
 			target = enemy_packs[int(a["pack_index"])]["center"]
-		_line_segments.append(PackedVector2Array([_player_center, target]))
+		# Merged line uses pack center; skip if that center is inside the dead zone.
+		if _is_outside_min_range(_player_center, target):
+			_line_segments.append(PackedVector2Array([_player_center, target]))
 	else:
 		_line_segments.append(PackedVector2Array([_player_points[0], a["point"]]))
 		_line_segments.append(PackedVector2Array([_player_points[1], b["point"]]))
+
+
+func _is_outside_min_range(from: Vector2, to: Vector2) -> bool:
+	if _min_attack_range <= 0.0:
+		return true
+	return from.distance_to(to) > _min_attack_range
 
 
 func _nearest_enemy_point(from: Vector2) -> Dictionary:
@@ -150,6 +164,8 @@ func _nearest_enemy_point(from: Vector2) -> Dictionary:
 		var pack: Dictionary = enemy_packs[pack_i]
 		var points: Array = pack["points"]
 		for pt in points:
+			if not _is_outside_min_range(from, pt):
+				continue
 			var d: float = from.distance_squared_to(pt)
 			if d < best_dist_sq:
 				best_dist_sq = d
@@ -170,13 +186,22 @@ func _draw() -> void:
 
 
 func _draw_range_shape() -> void:
-	if _is_melee or _attack_range <= 0.0 or _unit_world_positions.is_empty():
+	if _is_melee or _unit_world_positions.is_empty():
 		return
 	if _unit_world_positions.size() == 1:
-		_draw_range_circle(to_local(_unit_world_positions[0]), _attack_range)
+		var center: Vector2 = to_local(_unit_world_positions[0])
+		if _attack_range > 0.0:
+			_draw_range_circle(center, _attack_range, RANGE_STROKE)
+		if _min_attack_range > 0.0:
+			_draw_range_circle(center, _min_attack_range, MIN_RANGE_STROKE)
 		return
 	var extremes: PackedVector2Array = _extreme_unit_centers()
-	_draw_stadium(to_local(extremes[0]), to_local(extremes[1]), _attack_range)
+	var a: Vector2 = to_local(extremes[0])
+	var b: Vector2 = to_local(extremes[1])
+	if _attack_range > 0.0:
+		_draw_stadium(a, b, _attack_range, RANGE_STROKE)
+	if _min_attack_range > 0.0:
+		_draw_stadium(a, b, _min_attack_range, MIN_RANGE_STROKE)
 
 
 func _extreme_unit_centers() -> PackedVector2Array:
@@ -208,21 +233,21 @@ func _extreme_unit_centers() -> PackedVector2Array:
 	return PackedVector2Array([min_p, max_p])
 
 
-func _draw_range_circle(center: Vector2, radius: float) -> void:
-	draw_arc(center, radius, 0.0, TAU, ARC_POINTS, RANGE_STROKE, RANGE_STROKE_WIDTH, true)
+func _draw_range_circle(center: Vector2, radius: float, stroke: Color = RANGE_STROKE) -> void:
+	draw_arc(center, radius, 0.0, TAU, ARC_POINTS, stroke, RANGE_STROKE_WIDTH, true)
 
 
-func _draw_stadium(a: Vector2, b: Vector2, radius: float) -> void:
+func _draw_stadium(a: Vector2, b: Vector2, radius: float, stroke: Color = RANGE_STROKE) -> void:
 	var diff: Vector2 = b - a
 	var length: float = diff.length()
 	if length < 0.5:
-		_draw_range_circle(a, radius)
+		_draw_range_circle(a, radius, stroke)
 		return
 	var dir: Vector2 = diff / length
 	var perp: Vector2 = Vector2(-dir.y, dir.x) * radius
 	# Outline only: long sides + semicircle caps.
-	draw_line(a + perp, b + perp, RANGE_STROKE, RANGE_STROKE_WIDTH, true)
-	draw_line(a - perp, b - perp, RANGE_STROKE, RANGE_STROKE_WIDTH, true)
+	draw_line(a + perp, b + perp, stroke, RANGE_STROKE_WIDTH, true)
+	draw_line(a - perp, b - perp, stroke, RANGE_STROKE_WIDTH, true)
 	var angle: float = dir.angle()
-	draw_arc(a, radius, angle + PI * 0.5, angle + PI * 1.5, ARC_POINTS / 2, RANGE_STROKE, RANGE_STROKE_WIDTH, true)
-	draw_arc(b, radius, angle - PI * 0.5, angle + PI * 0.5, ARC_POINTS / 2, RANGE_STROKE, RANGE_STROKE_WIDTH, true)
+	draw_arc(a, radius, angle + PI * 0.5, angle + PI * 1.5, ARC_POINTS / 2, stroke, RANGE_STROKE_WIDTH, true)
+	draw_arc(b, radius, angle - PI * 0.5, angle + PI * 0.5, ARC_POINTS / 2, stroke, RANGE_STROKE_WIDTH, true)

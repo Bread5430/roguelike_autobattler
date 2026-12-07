@@ -12,4 +12,5 @@ router_unit,Router,20,35,1,4,4,"Core of an army. Make sure to protect to avoid b
 static_router_unit,Static Router,40,0,1,0,0,"Stationary core of an army. High Value target."
 railgun_unit,Railgun Skirmisher,5,30,8,4,4,Fires a fast slug that pierces through one foe and stops on the next.
 battering_ram,Battering Ram,45,28,4,5,5,Siege unit that marches on player routers and only reverts to normal targeting once they are gone.
+howitzer_unit,Howitzer,90,18,14,8,8,Heavy 4x4 artillery that lobs arcing shells with a long min-range dead zone and huge blast radius.
 factory,Factory,100,30,3,0,0,Last-stand structure representing player health.

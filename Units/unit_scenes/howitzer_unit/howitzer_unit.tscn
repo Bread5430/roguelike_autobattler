@@ -1,0 +1,133 @@
+[gd_scene load_steps=19 format=3 uid="uid://chowitzerunit001"]
+
+[ext_resource type="PackedScene" uid="uid://dqe8xadue3a2n" path="res://Utilities/Base_Unit.tscn" id="1_base"]
+[ext_resource type="Script" uid="uid://chowitzerunitscr1" path="res://Units/unit_scenes/howitzer_unit/howitzer_unit.gd" id="2_root"]
+[ext_resource type="Script" path="res://Units/unit_scenes/ranged_unit_template/min_range_ranged_fsm.gd" id="3_fsm"]
+[ext_resource type="Texture2D" uid="uid://co0ulgpjarpac" path="res://Assets/UnitSprites/splash_unit.png" id="4_tex"]
+[ext_resource type="PackedScene" uid="uid://dyfsrdj085rjw" path="res://Utilities/Entity_Components/Attack_Base.tscn" id="5_attack"]
+[ext_resource type="Script" uid="uid://chowitzeratk0001" path="res://Units/unit_scenes/howitzer_unit/howitzer_attack.gd" id="6_atk"]
+[ext_resource type="PackedScene" uid="uid://chowitzerprojs1" path="res://Units/unit_scenes/howitzer_unit/howitzer_projectile.tscn" id="7_proj"]
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_die0"]
+atlas = ExtResource("4_tex")
+region = Rect2(0, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_die1"]
+atlas = ExtResource("4_tex")
+region = Rect2(16, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_die2"]
+atlas = ExtResource("4_tex")
+region = Rect2(32, 32, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk0"]
+atlas = ExtResource("4_tex")
+region = Rect2(0, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk1"]
+atlas = ExtResource("4_tex")
+region = Rect2(16, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk2"]
+atlas = ExtResource("4_tex")
+region = Rect2(32, 0, 16, 16)
+
+[sub_resource type="AtlasTexture" id="AtlasTexture_walk3"]
+atlas = ExtResource("4_tex")
+region = Rect2(48, 0, 16, 16)
+
+[sub_resource type="SpriteFrames" id="SpriteFrames_howi"]
+animations = [{
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_die0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_die1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_die2")
+}],
+"loop": true,
+"name": &"die",
+"speed": 5.0
+}, {
+"frames": [{
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk0")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk1")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk2")
+}, {
+"duration": 1.0,
+"texture": SubResource("AtlasTexture_walk3")
+}],
+"loop": true,
+"name": &"walk",
+"speed": 3.0
+}]
+
+[sub_resource type="CircleShape2D" id="CircleShape2D_body"]
+radius = 16.0
+
+[sub_resource type="Animation" id="Animation_dead"]
+resource_name = "dead"
+tracks/0/type = "method"
+tracks/0/imported = false
+tracks/0/enabled = true
+tracks/0/path = NodePath(".")
+tracks/0/interp = 1
+tracks/0/loop_wrap = true
+tracks/0/keys = {
+"times": PackedFloat32Array(1),
+"transitions": PackedFloat32Array(1),
+"values": [{
+"args": [],
+"method": &"queue_free"
+}]
+}
+
+[sub_resource type="AnimationLibrary" id="AnimationLibrary_howi"]
+_data = {
+&"dead": SubResource("Animation_dead")
+}
+
+[node name="Howitzer_Unit" instance=ExtResource("1_base")]
+script = ExtResource("2_root")
+unit_glossary_id = "howitzer_unit"
+max_hp = 90
+base_damage = 14
+base_speed = 18
+is_melee = false
+
+[node name="AnimatedSprite2D" parent="." index="0"]
+scale = Vector2(2, 2)
+sprite_frames = SubResource("SpriteFrames_howi")
+animation = &"walk"
+
+[node name="CollisionShape2D" parent="." index="1"]
+shape = SubResource("CircleShape2D_body")
+
+[node name="AnimationPlayer" parent="." index="2"]
+libraries = {
+&"": SubResource("AnimationLibrary_howi")
+}
+
+[node name="FSM" parent="." index="3"]
+script = ExtResource("3_fsm")
+
+[node name="Ranged_Attack" parent="." index="5" instance=ExtResource("5_attack")]
+script = ExtResource("6_atk")
+proj_scene = ExtResource("7_proj")
+flight_time = 1.5
+arc_height = 140.0
+attack_range = 900
+min_attack_range = 320
+
+[node name="Attack_CD" parent="Ranged_Attack" index="0"]
+wait_time = 5.0
+
+[editable path="Ranged_Attack"]
