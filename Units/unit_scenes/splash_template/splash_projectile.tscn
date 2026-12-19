@@ -101,7 +101,9 @@ _data = {
 
 [node name="Splash_Proj" instance=ExtResource("1_ffh5k")]
 script = ExtResource("2_mqb11")
-speed = 300
+flight_time = 1.0
+arc_height = 30.0
+lifetime_val = 1.0
 
 [node name="AnimatedSprite2D" parent="." index="0"]
 sprite_frames = SubResource("SpriteFrames_g4j7r")

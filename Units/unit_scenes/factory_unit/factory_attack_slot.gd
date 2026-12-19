@@ -30,7 +30,8 @@ func do_attack() -> void:
 	new_projectile.setup(get_parent(), global_position, not get_parent().faction)
 	new_projectile.set_properties_via_spawner({
 		"damage": get_strike_damage(),
-		"speed": speed,
+		"flight_time": lifetime_val,
+		"arc_height": 30.0,
 		"lifetime_val": lifetime_val,
 	})
 	new_projectile.set_target_position(target_unit.global_position)

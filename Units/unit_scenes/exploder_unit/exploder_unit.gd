@@ -37,8 +37,9 @@ func spawn_death_explosion() -> void:
 		boom_scale = Vector2(4, 4)
 	proj.set_properties_via_spawner({
 		"damage": boom_damage,
-		"speed": 300,
-		"lifetime_val": 1.0,
+		"flight_time": 0.01,
+		"arc_height": 0.0,
+		"lifetime_val": 0.01,
 	})
 	proj.set_target_position(global_position)
 	proj.scale = boom_scale

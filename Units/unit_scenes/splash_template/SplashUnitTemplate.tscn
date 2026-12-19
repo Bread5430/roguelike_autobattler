@@ -121,8 +121,8 @@ script = ExtResource("3_6m7fj")
 [node name="Ranged_Attack" parent="." index="5" instance=ExtResource("4_eh422")]
 script = ExtResource("5_om312")
 proj_scene = ExtResource("7_6m7fj")
-speed = 100
-lifetime_val = 1.0
+flight_time = 1.0
+arc_height = 30.0
 burst_size = 10
 burst_radius = 50.0
 attack_range = 600
