@@ -11,9 +11,9 @@ var beacon_move_vec: Vector2 = Vector2.ZERO
 
 ## Animation names played per state. Swapped on upgrade via [method set_animation_names]
 ## (see [method Base_Unit._apply_upgrade_animations]). Empty [member attack_animation] means no attack anim.
-var run_animation : String = "walk"
-var die_animation : String = "die"
-var attack_animation : String = ""
+@export var run_animation : String = "walk"
+@export var die_animation : String = "die"
+@export var attack_animation : String = ""
 
 @onready var parent: Base_Unit = get_parent()
 @onready var sprite: AnimatedSprite2D = parent.get_node("AnimatedSprite2D")

@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3 uid="uid://chowitzercard001"]
 
 [ext_resource type="PackedScene" uid="uid://bvvvuetwc36b3" path="res://Utilities/unit_card.tscn" id="1_card"]
-[ext_resource type="Texture2D" uid="uid://hrh8osfwvxt" path="res://Assets/CardSprites/splash_unit.png" id="2_tex"]
+[ext_resource type="Texture2D" uid="uid://tlgdsrrnpkgo" path="res://Assets/CardSprites/howitzer_card.png" id="2_tex"]
 [ext_resource type="Script" uid="uid://chowitzercardscr" path="res://Units/unit_cards/howitzer_card/howitzer_card.gd" id="3_script"]
 [ext_resource type="PackedScene" uid="uid://chowitzerunit001" path="res://Units/unit_scenes/howitzer_unit/howitzer_unit.tscn" id="4_unit"]
 

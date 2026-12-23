@@ -2,15 +2,15 @@
 
 [ext_resource type="PackedScene" uid="uid://ds2ntigtworxc" path="res://Utilities/Base_projectile.tscn" id="1_base"]
 [ext_resource type="Script" uid="uid://cbruiseraoehb01" path="res://Units/unit_scenes/bruiser_unit/bruiser_melee_hitbox.gd" id="2_script"]
-[ext_resource type="Texture2D" uid="uid://8nuiven25sng" path="res://Assets/Projectiles/splash_effect.png" id="3_fx"]
+[ext_resource type="Texture2D" uid="uid://dgfrud33g1sj4" path="res://Assets/Projectiles/bruiser_strike.png" id="3_fx"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_a"]
 atlas = ExtResource("3_fx")
-region = Rect2(0, 0, 32, 32)
+region = Rect2(0, 0, 48, 48)
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_b"]
 atlas = ExtResource("3_fx")
-region = Rect2(32, 0, 32, 32)
+region = Rect2(48, 0, 48, 48)
 
 [sub_resource type="SpriteFrames" id="SpriteFrames_strike"]
 animations = [{

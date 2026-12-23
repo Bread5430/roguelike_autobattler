@@ -21,7 +21,7 @@ func on_spawned() -> void:
 	if col_shape:
 		col_shape.disabled = true
 	sprite.animation = &"default"
-	sprite.scale = Vector2(2.0, 2.0)
+	sprite.scale = Vector2(1.5, 1.5)
 	if trail_particles:
 		trail_particles.emitting = SettingsManager.particles_enabled
 
@@ -47,7 +47,7 @@ func _physics_process(delta: float) -> void:
 	var flat: Vector2 = _start_pos.lerp(_end_pos, t)
 	var height: float = -sin(t * PI) * arc_height
 	global_position = flat + Vector2(0.0, height)
-	var s: float = 2.0 + absf(sin(t * PI)) * 0.75
+	var s: float = 1.5 + absf(sin(t * PI)) * 0.55
 	sprite.scale = Vector2(s, s)
 
 
@@ -58,7 +58,7 @@ func _on_lifetime_timeout() -> void:
 	monitoring = true
 	if col_shape:
 		col_shape.disabled = false
-	sprite.scale = Vector2(5.0, 5.0)
+	sprite.scale = Vector2(3.2, 3.2)
 	animation.play("explode")
 
 

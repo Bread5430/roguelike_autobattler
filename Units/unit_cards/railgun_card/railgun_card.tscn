@@ -1,7 +1,7 @@
 [gd_scene load_steps=5 format=3 uid="uid://b2k8railguncard"]
 
 [ext_resource type="PackedScene" uid="uid://bvvvuetwc36b3" path="res://Utilities/unit_card.tscn" id="1_card"]
-[ext_resource type="Texture2D" uid="uid://hrh8osfwvxt" path="res://Assets/CardSprites/splash_unit.png" id="2_tex"]
+[ext_resource type="Texture2D" uid="uid://duuy1iw2un72e" path="res://Assets/CardSprites/railgun_card.png" id="2_tex"]
 [ext_resource type="Script" uid="uid://r4lgn8c2d5kxm" path="res://Units/unit_cards/railgun_card/railgun_card.gd" id="3_script"]
 [ext_resource type="PackedScene" uid="uid://v8k2railgununt" path="res://Units/unit_scenes/railgun_unit/railgun_unit.tscn" id="4_unit"]
 
